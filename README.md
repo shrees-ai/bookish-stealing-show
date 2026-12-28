@@ -22,14 +22,14 @@ Tap **Edit list**. Each line is one book:
 Title | Author | About
 ```
 
-Add, change or delete lines, then save. You can also type what you want, tap **Copy AI prompt**, paste it into any AI chat, and paste the answer back.
+Add, change or delete lines, then save. To add a book quickly, paste its Amazon link and tap **Add**. For bigger changes, tap **Copy AI prompt**, paste it into any AI chat with what you want changed, and paste the answer back over the list.
 
 To change a cover, tap the camera on a picked book, then paste a picture or a link.
 
 ## What it connects to
 
 - No accounts, tracking, cookies or server. Games are saved only in your own browser.
-- Book covers are looked up on Google Books and Open Library. They receive the title and author of a book, never the players' names.
+- Book covers load from Amazon's image servers. Open Library is the backup, and fills in details when you add a book. Neither ever gets the players' names.
 - Amazon links open a search only when you click one.
 
 ## Files

@@ -534,7 +534,7 @@ body.ro .mut{pointer-events:none;opacity:.5}
   <p class="deliv" id="deliv"></p>
  </div></main>
 
- <footer class="foot" id="foot" hidden>Covers from Google Books and Open Library</footer>
+ <footer class="foot" id="foot" hidden>Covers from Amazon and Open Library</footer>
 </div>
 <div class="scrim" id="scrim" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -619,7 +619,7 @@ const BOOKS=[
 ];
 const BY=Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 const RANK=['b-bomber','b-steps','b-candor','b-snowball','b-panic','b-flavor','b-hitch','b-infinity','b-psych','b-sfah','b-shoedog','b-phm','b-boys','b-atomic','b-bernadette','b-letthem','b-correspondent','b-jobs','b-goodthings','b-box','b-charlie','b-frankl','b-thinking','b-hospitality','b-gentleman','b-outlive','b-chip','b-iger','b-dishoom','b-dadfat','b-mackesy','b-wave','b-spend','b-build','b-klara','b-borntorun','b-noah','b-bogle','b-endurance','b-supremacy','b-tomorrow','b-maketime','b-anxious','b-foodlab','b-creative','b-cointel','b-supercomm','b-source','b-diezero','b-wager','b-creatures','b-4k','b-open','b-slow','b-culture','b-exhalation','b-exit'];
-const PRESET_TEAM=['Maya','Leo','Priya','Omar','Grace','Theo','Nina'];
+const PRESET_TEAM=['Ruby','Leo','Priya','Omar','Grace','Theo','Nina'];
 const PRESET_BOOKS=['b-bomber','b-steps','b-candor','b-snowball','b-panic','b-flavor','b-hitch'];
 const WRAPS=[{pb:'#8e1b2c',pi:'repeating-linear-gradient(90deg,transparent 0 16px,rgba(240,200,120,.45) 16px 17px,transparent 17px 21px,rgba(240,200,120,.25) 21px 22px)',rb:'#d9b25f'},
  {pb:'#1d4a37',pi:'radial-gradient(rgba(255,255,255,.8) 1.5px,transparent 2px),radial-gradient(rgba(255,255,255,.8) 1.5px,transparent 2px)',ps:'14px 14px',pos:'0 0,7px 7px',rb:'#c8302f'},
@@ -736,35 +736,40 @@ window.__bss={Engine,get covers(){return COV},findCovers,BOOKS,RANK,get state(){
 const CKEY='bss:v2:covers';
 const REMOTE=true;
 let COV={};const BADCOV=new Set();
+const amzCover=isbn=>'https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01._SCLZZZZZZZ_.jpg',olCover=n=>'https://covers.openlibrary.org/b/id/'+n+'-L.jpg';
+const COVERS={"b-bomber":["0316296813",10716338],"b-steps":["0063443910",15265903],"b-candor":["1250235375",8088432],"b-snowball":["0553384619",0],"b-panic":["0393065146",6254753],"b-flavor":["0316118400",6421086],"b-hitch":["0307417131",12986869],"b-infinity":["0593831845",15203597],"b-psych":["0857199099",0],"b-sfah":["1476753830",8315567],"b-shoedog":["1501135910",8858487],"b-phm":["0593135202",11200092],"b-boys":["159413779X",12722394],"b-atomic":["1847941834",12539702],"b-bernadette":["0316204285",10395227],"b-letthem":["1401971369",0],"b-correspondent":["0593798430",15777025],"b-jobs":["1594136793",12374726],"b-goodthings":["1984857789",15160832],"b-box":["0593715713",15270410],"b-charlie":["1953953239",8337563],"b-frankl":["0807014273",11203708],"b-thinking":["0593832698",0],"b-hospitality":["0593418573",14553904],"b-gentleman":["0143132466",11326818],"b-outlive":["0593236599",13191259],"b-chip":["1982172002",12968901],"b-iger":["0399592091",8788773],"b-dishoom":["1408890674",0],"b-dadfat":["0385349076",7823981],"b-mackesy":["0062976567",0],"b-wave":["0593728173",15104845],"b-spend":["0593716620",15142229],"b-build":["0063046067",14816611],"b-klara":["059331817X",10648686],"b-borntorun":["0307271919",8473368],"b-noah":["0399588191",8294078],"b-bogle":["1119404509",10464385],"b-endurance":["1433208172",0],"b-supremacy":["1250337747",14815392],"b-tomorrow":["059360783X",12859975],"b-maketime":["0525572422",14179816],"b-anxious":["0593655036",15104803],"b-foodlab":["0393081087",8314250],"b-creative":["0593652886",13316390],"b-cointel":["059371671X",0],"b-supercomm":["0593243919",14591638],"b-source":["059380158X",14851913],"b-diezero":["0358099765",10433791],"b-wager":["0385534264",0],"b-creatures":["0063204150",0],"b-4k":["1250849357",11990973],"b-open":["0063486466",0],"b-slow":["0593544854",14545976],"b-culture":["1610392760",10854287],"b-exhalation":["1101947888",8793546],"b-exit":["",15259341]};/* ISBN for Amazon's picture, then Open Library's as a backup */
+const builtIn=id=>{if(!REMOTE||!Object.hasOwn(COVERS,id))return'';const[a,o]=COVERS[id];return[a&&amzCover(a),o&&olCover(o)].find(u=>u&&!BADCOV.has(id+u))||''};
 const okSrc=v=>typeof v==='string'&&(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)||(REMOTE&&/^https:\/\/[^\s"'<>]+$/.test(v)));
-const covOf=b=>{const c=COV[b.id];return c&&okSrc(c.src)&&!BADCOV.has(b.id+c.src)?c.src:''};
+const covOf=b=>{const c=COV[b.id];if(c&&c.off)return'';return c&&okSrc(c.src)&&!BADCOV.has(b.id+c.src)?c.src:builtIn(b.id)};
 function saveCovers(){try{localStorage.setItem(CKEY,JSON.stringify(COV));return true}catch(e){return false}}
 async function setCover(id,src,auto){
  if(src)COV[id]=auto?{src,auto:1}:{src};else if(REMOTE)COV[id]={src:'',off:1};else delete COV[id];
  if(!saveCovers()&&!auto)toast('Storage is full, so this cover may not be saved');
 }
 let covT=0;const covRender=()=>{clearTimeout(covT);covT=setTimeout(()=>{CV.clear();if(UI.dlg!=='reveal')render()},60)};
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.cov){const b=t.dataset.cov,c=COV[b];if(c){BADCOV.add(b+c.src);covRender()}}},true);
-const loadImg=(src,ms=9000)=>new Promise((ok,no)=>{const im=new Image();const t=setTimeout(()=>no(new Error('slow')),ms);im.onload=()=>{clearTimeout(t);ok(im)};im.onerror=()=>{clearTimeout(t);no(new Error('image'))};im.src=src});
+const badImg=t=>{const k=t.dataset.cov+t.getAttribute('src');if(!/^data:/.test(t.getAttribute('src'))&&!BADCOV.has(k)){BADCOV.add(k);covRender()}};
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.cov)badImg(t)},true);
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.cov&&t.naturalWidth<40)badImg(t)},true);/* Amazon answers a missing cover with a 1-pixel picture */
+const loadImg=(src,ms=9000)=>new Promise((ok,no)=>{const im=new Image();const t=setTimeout(()=>no(new Error('slow')),ms);im.onload=()=>{clearTimeout(t);ok(im)};im.onerror=()=>{clearTimeout(t);no(new Error('image'))};im.referrerPolicy='no-referrer';im.src=src});
 async function shrink(file){const u=typeof file==='string'?file:await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(file)});
  const im=await loadImg(u),k=Math.min(1,400/im.naturalWidth,640/im.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}
 const firstAuthor=a=>String(a||'').replace(/\([^)]*\)/g,'').split(/,| and | with /)[0].trim();
 const getJSON=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
-async function findCovers(b){const t=String(b.title),a=firstAuthor(b.author),q=encodeURIComponent;
- const g=getJSON('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+q('intitle:"'+t+'"'+(a?' inauthor:"'+a+'"':''))).then(j=>(j.items||[]).map(v=>((v.volumeInfo||{}).imageLinks||{}).thumbnail).filter(Boolean).map(u=>u.replace(/^http:/,'https:').replace(/&edge=curl/,''))).catch(()=>[]);
- const o=getJSON('https://openlibrary.org/search.json?limit=8&fields=cover_i&title='+q(t)+(a?'&author='+q(a):'')).then(j=>(j.docs||[]).map(d=>d.cover_i).filter(n=>n>0).map(n=>'https://covers.openlibrary.org/b/id/'+n+'-L.jpg')).catch(()=>[]);
- const[x,y]=await Promise.all([g,o]),out=[];for(let i=0;i<8;i++){if(y[i])out.push(y[i]);if(x[i])out.push(x[i])}return[...new Set(out)].filter(okSrc).slice(0,10)}
+const isbn10=l=>[...new Set((l||[]).filter(x=>/^[01]\d{8}[\dX]$/.test(x)))];
+async function findCovers(b){const q=encodeURIComponent,a=firstAuthor(b.author);
+ const j=await getJSON('https://openlibrary.org/search.json?limit=5&fields=cover_i,isbn&title='+q(b.title)+(a?'&author='+q(a):'')).catch(()=>({})),d=j.docs||[],known=Object.hasOwn(COVERS,b.id)&&COVERS[b.id][0]?[COVERS[b.id][0]]:[];
+ return[...new Set([...known,...isbn10(d.flatMap(x=>x.isbn||[])).slice(0,10)])].map(amzCover).concat(d.map(x=>x.cover_i).filter(n=>n>0).map(olCover)).filter(okSrc).slice(0,14)}
 const goodShape=im=>{const r=im.naturalHeight/im.naturalWidth;return im.naturalWidth>=90&&r>1.15&&r<1.85};
 const PULL={q:[],seen:new Set(),on:false,fails:0,
- want(list){if(!REMOTE)return;list.forEach(b=>{if(!this.seen.has(b.id)&&!COV[b.id]){this.seen.add(b.id);this.q.push(b)}});if(!this.on)this.run()},
+ want(list){if(!REMOTE)return;list.forEach(b=>{if(!this.seen.has(b.id)&&!COV[b.id]&&!builtIn(b.id)){this.seen.add(b.id);this.q.push(b)}});if(!this.on)this.run()},
  async run(){this.on=true;while(this.q.length&&this.fails<4){const b=this.q.shift();if(COV[b.id])continue;const urls=await findCovers(b);if(!urls.length)this.fails++;else this.fails=0;
-   for(const u of urls.slice(0,4)){try{const im=await loadImg(u,6000);if(goodShape(im)&&!COV[b.id]){setCover(b.id,u,true);covRender();break}}catch(e){}}
+   for(const u of urls.slice(0,8)){try{const im=await loadImg(u,6000);if(goodShape(im)&&!COV[b.id]){setCover(b.id,u,true);covRender();break}}catch(e){}}
    await new Promise(r=>setTimeout(r,350))}this.on=false}};
 let cvFor=null,cvRun=0;
 function coverDlg(b){cvFor=b;const run=++cvRun,has=!!covOf(b);
  openDlg('<h2 id="dlg-t">'+esc(b.title)+'</h2><div class="cvd"><div id="cv-now">'+coverHTML(b)+'</div><div class="cvd-in"><input class="cvin" id="cv-in" autocomplete="off" placeholder="'+(REMOTE?'Paste a picture or link':'Paste a picture')+'" aria-label="Paste a picture'+(REMOTE?' or link':'')+'"><div class="cvd-b"><button class="btn sec sm" data-act="cv-file">Choose file</button>'+(REMOTE&&navigator.clipboard&&navigator.clipboard.read?'<button class="btn sec sm" data-act="cv-paste">Paste</button>':'')+(has?'<button class="btn ghost sm" data-act="cv-clear">Remove</button>':'')+'</div><input type="file" id="cv-file" accept="image/*" hidden><p class="cmsg" id="cv-msg" aria-live="polite"></p></div></div>'+(REMOTE?'<div class="cvg" id="cv-grid" aria-label="Covers found online"></div>':'')+'<div class="dact"><button class="btn pri" data-act="dlg-no">Done</button></div>','wide','cover');
- if(REMOTE)findCovers(b).then(us=>{const g=$('#cv-grid');if(!g||run!==cvRun)return;g.innerHTML=us.map(u=>'<button data-act="cv-pick" data-v="'+esc(u)+'" aria-label="Use this cover"><img src="'+esc(u)+'" alt=""></button>').join('');if(!us.length)cvMsg('No covers found. Paste one instead.');g.querySelectorAll('img').forEach(im=>{const drop=()=>im.parentNode&&im.parentNode.remove();im.onerror=drop;im.onload=()=>{if(im.naturalWidth<60)drop()}})})}
+ if(REMOTE)findCovers(b).then(us=>{const g=$('#cv-grid');if(!g||run!==cvRun)return;g.innerHTML=us.map(u=>'<button data-act="cv-pick" data-v="'+esc(u)+'" aria-label="Use this cover"><img referrerpolicy="no-referrer" src="'+esc(u)+'" alt=""></button>').join('');if(!us.length)cvMsg('No covers found. Paste one instead.');g.querySelectorAll('img').forEach(im=>{const drop=()=>im.parentNode&&im.parentNode.remove();im.onerror=drop;im.onload=()=>{if(im.naturalWidth<60)drop()}})})}
 const cvMsg=t=>{const m=$('#cv-msg');if(m)m.textContent=t||''};
 async function cvUse(src){if(!cvFor||UI.dlg!=='cover')return;const b=cvFor;BADCOV.delete(b.id+src);await setCover(b.id,src);CV.clear();render();if(UI.dlg==='cover'&&cvFor===b)coverDlgKeep(b)}
 function coverDlgKeep(b){const n=$('#cv-now');if(n)n.innerHTML=coverHTML(b);const i=$('#cv-in');if(i)i.value='';cvMsg('Cover updated');const cl=$('[data-act="cv-clear"]');if(!cl&&covOf(b)){const w=$('.cvd-b');if(w)w.insertAdjacentHTML('beforeend','<button class="btn ghost sm" data-act="cv-clear">Remove</button>')}else if(cl&&!covOf(b))cl.remove()}
@@ -782,7 +787,7 @@ const bookById=id=>BY[id]||S.custom.find(b=>b.id===id)||(S.game&&S.game.books.fi
 
 /* ---------- drawing ---------- */
 function coverHTML(b,extra){
- const real=covOf(b);if(real)return'<div class="cover pic '+(extra||'')+'"><img src="'+esc(real)+'" data-cov="'+esc(b.id)+'" alt="Cover of '+esc(b.title)+'" draggable="false" referrerpolicy="no-referrer"></div>';
+ const real=covOf(b);if(real)return'<div class="cover pic '+(extra||'')+'"><img src="'+esc(real)+'" data-cov="'+esc(b.id)+'" alt="Cover of '+esc(b.title)+'" draggable="false" loading="lazy" referrerpolicy="no-referrer"></div>';
  const p=PAL[(b.pal==null?hash(b.title):b.pal)%PAL.length],t=(b.tpl==null?hash(b.title+'t'):b.tpl)%5,r=rng(hash(b.id||b.title));
  const L=String(b.title).length,cls=L>30?' xl':L>17?' long':'';
  let a='';
@@ -931,7 +936,7 @@ function renderBooks(){ensureFonts();const rows=blRows();PULL.want(rows);const a
  const fl=[['all','All'],['show','In this year\u2019s show'],['sel','Selected']].concat(Object.entries(CATS).filter(([k])=>counts[k]));
  if(!fl.some(f=>f[0]===UI.blFilter))UI.blFilter='all';
  $('#bl-filters').innerHTML=fl.map(([k,l])=>'<button data-act="bl-filter" data-v="'+k+'" aria-pressed="'+(UI.blFilter===k)+'">'+esc(l)+'<span>'+counts[k]+'</span></button>').join('');
- $('#bl-body').innerHTML=rows.length?rows.map((b,i)=>{const on=UI.blSel.has(b.id);return'<tr class="bl-row'+(on?' on':'')+'" data-act="bl-row" data-id="'+esc(b.id)+'"><td class="c"><input type="checkbox" class="ck" data-act="bl-toggle" data-id="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.title)+'"></td><td class="n">'+(i+1)+'</td><td class="p"><img data-cov="'+esc(b.id)+'" src="'+esc(coverSrc(b))+'" width="60" height="90" alt="Cover of '+esc(b.title)+'"></td><td class="t"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span>'+'</td><td class="w">'+esc(b.pitch||'')+'</td><td class="a"><a href="'+esc(amazonURL(b))+'" target="_blank" rel="noopener">Amazon</a></td></tr>'}).join('')
+ $('#bl-body').innerHTML=rows.length?rows.map((b,i)=>{const on=UI.blSel.has(b.id);return'<tr class="bl-row'+(on?' on':'')+'" data-act="bl-row" data-id="'+esc(b.id)+'"><td class="c"><input type="checkbox" class="ck" data-act="bl-toggle" data-id="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.title)+'"></td><td class="n">'+(i+1)+'</td><td class="p"><img loading="lazy" referrerpolicy="no-referrer" data-cov="'+esc(b.id)+'" src="'+esc(coverSrc(b))+'" width="60" height="90" alt="Cover of '+esc(b.title)+'"></td><td class="t"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span>'+'</td><td class="w">'+esc(b.pitch||'')+'</td><td class="a"><a href="'+esc(amazonURL(b))+'" target="_blank" rel="noopener">Amazon</a></td></tr>'}).join('')
   :'<tr><td colspan="6" class="w" style="padding:24px 10px">'+(UI.blFilter==='sel'?'Nothing selected yet. Tick a few books first.':'No books here yet.')+'</td></tr>';
  blChrome();
 }
@@ -997,7 +1002,32 @@ function syncSettings(){const s=S.settings,lk=S.phase!=='setup',d=$('#dlg');
  d.querySelectorAll('[data-act="vibe"]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.v===S.vibe)));
  const h=$('#in-host');if(h&&document.activeElement!==h)h.value=s.host||'';
 }
-function customDlg(){openDlg('<h2 id="dlg-t">Add your own books</h2><p class="dbody">One per line: <span class="code">Title | Author | About</span></p><textarea class="ta mut" id="in-custom" data-autofocus placeholder="The Midnight Library | Matt Haig | A feel-good novel about the lives we didn’t live."></textarea><p class="cmsg" id="custom-msg" aria-live="polite"></p><div class="dact"><button class="btn ghost sp" data-act="copy-prompt">Copy an AI prompt</button><button class="btn sec" data-act="dlg-no">Done</button><button class="btn pri mut" data-act="add-custom">Add books</button></div>','wide','custom')}
+function customDlg(){openDlg('<h2 id="dlg-t">Add your own books</h2>'+linkRow()+'<p class="dbody">One per line: <span class="code">Title | Author | About</span></p><textarea class="ta mut" id="in-custom" data-autofocus placeholder="The Midnight Library | Matt Haig | A feel-good novel about the lives we didn’t live."></textarea><p class="cmsg" id="custom-msg" aria-live="polite"></p><div class="dact"><button class="btn ghost sp" data-act="copy-prompt">Copy an AI prompt</button><button class="btn sec" data-act="dlg-no">Done</button><button class="btn pri mut" data-act="add-custom">Add books</button></div>','wide','custom')}
+/* ---------- add a book from an Amazon link ---------- */
+/* A web page can't read amazon.com, but the link holds the ISBN or the title. Open Library fills in the rest. */
+const LINKCOV=new Map();
+function readAmazon(text){const m=String(text||'').match(/https?:\/\/[^\s]+/);if(!m)return null;let u;try{u=new URL(m[0])}catch(e){return null}
+ const h=u.hostname.replace(/^www\./,''),said=text.replace(m[0],' ').replace(/\s+/g,' ').trim();
+ if(/^(a\.co|amzn\.(to|com|eu|asia))$/.test(h))return{short:true,words:said};
+ if(!/(^|\.)amazon\.[a-z.]{2,6}$/.test(h))return null;
+ const id=(u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|product|ASIN)\/([A-Z0-9]{10})(?=[/?]|$)/i)||[])[1]||'';let slug=(u.pathname.match(/^\/(?:-\/[a-z]{2}\/)?([^/]+)\/dp\//)||[])[1]||'';try{slug=decodeURIComponent(slug)}catch(e){}
+ return{id:id.toUpperCase(),words:slug.replace(/[-_]+/g,' ').replace(/(\s+(ebook|kindle|edition|paperback|hardcover))+\s*$/i,'').replace(/\s+/g,' ').trim()}}
+const blurb=t=>{t=String(t||'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_#>]+/g,'').replace(/\s+/g,' ').trim();const m=t.match(/^.{30,220}?[.!?](?=\s|$)/);return m?m[0]:t.length>160?t.slice(0,157).replace(/\s+\S*$/,'')+'\u2026':t};
+async function fromAmazon(text){const a=readAmazon(text);if(!a)throw new Error('Paste a link to a book on Amazon.');
+ const isbn=/^\d{9}[\dX]$/.test(a.id||'')?a.id:'',api='https://openlibrary.org/search.json?limit=1&fields=key,title,author_name,cover_i&',get=q=>getJSON(api+q).then(j=>(j.docs||[])[0]);let d=null,down=false;
+ try{if(isbn)d=await get('isbn='+isbn);if(!d&&a.words)d=await get('q='+encodeURIComponent(a.words))}catch(e){down=true}
+ if(!d&&!a.words)throw new Error(a.short?'Short links don\u2019t say which book it is. Open it, then copy the long link.':down?'Couldn\u2019t look that up. Try again.':'Couldn\u2019t find that book. Type it in below.');
+ const b={title:cell(d?d.title:a.words),author:cell(d?(d.author_name||[]).slice(0,2).join(' and '):''),pitch:''};
+ if(d&&/^\/works\/OL\w+$/.test(d.key||''))try{const w=await getJSON('https://openlibrary.org'+d.key+'.json');b.pitch=cell(blurb(w.description&&w.description.value||w.description))}catch(e){}
+ for(const u of[isbn&&amzCover(isbn),d&&d.cover_i>0&&olCover(d.cover_i)].filter(Boolean))try{if(goodShape(await loadImg(u,6000))){LINKCOV.set(bkey(b),u);break}}catch(e){}
+ return b}
+const linkRow=()=>REMOTE?'<div class="edrow"><input class="edin" id="az-in" autocomplete="off" inputmode="url" aria-label="Amazon link" placeholder="Paste an Amazon link"><button class="btn sec" data-act="az-add" id="az-go">Add</button></div>':'';
+const azMsg=t=>{const m=$('#ed-msg')||$('#custom-msg');if(m)m.textContent=t};
+async function addLink(){const i=$('#az-in'),g=$('#az-go'),ta=$('#in-list')||$('#in-custom');if(!i||!ta||g.disabled)return;const v=i.value.trim();if(!v){i.focus();return}
+ g.disabled=true;g.textContent='Looking\u2026';
+ try{const b=await fromAmazon(v);if(!ta.isConnected)return;const have=ta.value.split('\n').some(l=>lk(l.split('|')[0])===lk(b.title));if(have)azMsg('That book is already on the list.');else{ta.value=bline(b)+(ta.value.trim()?'\n'+ta.value:'');ta.scrollTop=0;i.value='';if(ta.id==='in-list')edMsg();else azMsg('Added '+b.title+'. Check the line, then tap Add books.')}}
+ catch(e){if(ta.isConnected)azMsg(e.message)}finally{g.disabled=false;g.textContent='Add'}}
+const linkCover=b=>{const u=LINKCOV.get(bkey(b));if(u)setCover(b.id,u,true)};
 /* ---------- edit the book list ---------- */
 const lk=v=>String(v||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim(),bkey=b=>lk(b.title)+'|'+lk(b.author);
 const cell=v=>String(v==null?'':v).replace(/\s*[|\r\n]+\s*/g,' / ').trim(),bline=b=>[b.title,b.author||'',b.pitch||''].map(cell).join(' | ');
@@ -1005,15 +1035,15 @@ function listDiff(text){const{out}=parseCustom(text),cur=blAll(),want=new Map();
  const have=new Map(cur.map(b=>[bkey({title:cell(b.title),author:cell(b.author)}),b]));
  const add=[],edit=[],gone=[];want.forEach((b,k)=>{const o=have.get(k);if(!o)add.push(b);else if(b.pitch!==cell(o.pitch))edit.push([o,b])});have.forEach((b,k)=>{if(!want.has(k))gone.push(b)});return{add,edit,gone,n:want.size}}
 function edMsg(t){const m=$('#ed-msg');if(!m)return;if(t){m.textContent=t;return}const d=listDiff($('#in-list').value),p=[];if(d.add.length)p.push(d.add.length+' added');if(d.gone.length)p.push(d.gone.length+' removed');if(d.edit.length)p.push(d.edit.length+' edited');m.textContent=p.length?p.join(', ')+'. Save to keep.':plural(d.n,'book')}
-function editDlg(){openDlg('<h2 id="dlg-t">Edit the book list</h2><div class="edrow"><input class="edin" id="ed-ask" autocomplete="off" aria-label="Changes you want" placeholder="More cookbooks, fewer AI books"><button class="btn sec" data-act="ed-prompt" id="ed-go">Copy AI prompt</button></div><p class="dbody">Or edit it here. One book per line: <span class="code">Title | Author | About</span></p><textarea class="ta" id="in-list" aria-label="Book list" spellcheck="false">'+esc(blAll().map(bline).join('\n'))+'</textarea><p class="cmsg" id="ed-msg" aria-live="polite"></p><div class="dact"><button class="btn ghost sp" data-act="ed-reset">Original list</button><button class="btn sec" data-act="dlg-no">Cancel</button><button class="btn pri" data-act="ed-save">Save</button></div>','wide','edit');edMsg()}
+function editDlg(){openDlg('<h2 id="dlg-t">Edit the book list</h2>'+linkRow()+'<p class="dbody">One book per line: <span class="code">Title | Author | About</span></p><textarea class="ta" id="in-list" aria-label="Book list" spellcheck="false">'+esc(blAll().map(bline).join('\n'))+'</textarea><p class="cmsg" id="ed-msg" aria-live="polite"></p><div class="dact"><span class="sp"><button class="btn ghost" data-act="ed-prompt">Copy AI prompt</button><button class="btn ghost" data-act="ed-reset">Original list</button></span><button class="btn sec" data-act="dlg-no">Cancel</button><button class="btn pri" data-act="ed-save">Save</button></div>','wide','edit');edMsg()}
 const RULE='Use only real, published books, with the full correct title and author. "About" is one plain sentence under 20 words. Keep every book suitable for work.';
 function saveList(){const d=listDiff($('#in-list').value);if(!d.n){edMsg('Keep at least one book.');return}
  const ok=commit(()=>{d.gone.forEach(dropBook);d.edit.forEach(([o,b])=>{const c=S.custom.find(x=>x.id===o.id);if(c){const h=BOOKS.find(x=>S.hidden.includes(x.id)&&bkey(x)===bkey(c)&&cell(x.pitch)===b.pitch);if(h){dropBook(c);S.hidden=S.hidden.filter(x=>x!==h.id);if(!c.off)S.picks.push(h.id)}else c.pitch=b.pitch;return}const on=S.picks.includes(o.id);dropBook(o);const n={id:uid('c'),title:o.title,author:o.author,pitch:b.pitch};if(o.pal!=null)n.pal=o.pal;if(o.tpl!=null)n.tpl=o.tpl;if(!on)n.off=1;S.custom.push(n)});
-  d.add.forEach(b=>{const h=BOOKS.find(x=>S.hidden.includes(x.id)&&bkey(x)===bkey(b));if(h&&(!b.pitch||b.pitch===cell(h.pitch)))S.hidden=S.hidden.filter(x=>x!==h.id);else S.custom.unshift({id:uid('c'),title:b.title,author:b.author,pitch:b.pitch,off:1})})});
+  d.add.forEach(b=>{const h=BOOKS.find(x=>S.hidden.includes(x.id)&&bkey(x)===bkey(b));if(h&&(!b.pitch||b.pitch===cell(h.pitch)))S.hidden=S.hidden.filter(x=>x!==h.id);else{const n={id:uid('c'),title:b.title,author:b.author,pitch:b.pitch,off:1};S.custom.unshift(n);linkCover(n)}})});
  if(ok){closeDlg();const t=[];if(d.add.length)t.push(d.add.length+' added');if(d.gone.length)t.push(d.gone.length+' removed');if(d.edit.length)t.push(d.edit.length+' edited');toast(t.length?'Book list saved: '+t.join(', '):'No changes')}}
 function dropBook(b){if(BY[b.id]){if(!S.hidden.includes(b.id))S.hidden.push(b.id);S.picks=S.picks.filter(x=>x!==b.id)}else S.custom=S.custom.filter(x=>x.id!==b.id);UI.blSel.delete(b.id)}
 document.addEventListener('input',e=>{if(e.target.id==='in-list')edMsg()});
-document.addEventListener('keydown',e=>{if(e.target.id==='ed-ask'&&e.key==='Enter'){e.preventDefault();const g=$('#ed-go');if(!g.disabled)g.click()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='az-in'&&e.key==='Enter'){e.preventDefault();addLink()}});
 function logDlg(){const g=S.game;openDlg('<h2 id="dlg-t">Play by play</h2><ol class="log">'+(g?g.log.slice().reverse().map(l=>'<li class="'+l.k+'"><i></i><span>'+esc(l.text)+'</span></li>').join(''):'')+'</ol><div class="dact"><button class="btn pri" data-act="dlg-no" data-autofocus>Close</button></div>','wide','log')}
 
 /* ---------- actions ---------- */
@@ -1070,7 +1100,8 @@ document.addEventListener('click',async e=>{
   case'clear-picks':if(!chosenBooks().length)break;commit(()=>{S.picks=[];S.custom.forEach(b=>b.off=1)});break;
   case'custom-open':customDlg();break;
   case'ed-open':editDlg();break;
-  case'ed-prompt':{const q=$('#ed-ask').value.trim();copyText('Here is my list of books for a gift exchange, one per line as Title | Author | About.\n\nChange it like this: '+(q||'[say what to change]')+'\n\nReply with the whole new list in the same format, one book per line, with no numbering and no other text. '+RULE+'\n\n'+$('#in-list').value,'Prompt copied');edMsg('Paste it into an AI chat, then paste the answer over the list below.');break}
+  case'az-add':addLink();break;
+  case'ed-prompt':{copyText('Here is my list of books for a gift exchange, one per line as Title | Author | About.\n\nChange it like this: [say what to change]\n\nReply with the whole new list in the same format, one book per line, with no numbering and no other text. '+RULE+'\n\n'+$('#in-list').value,'Prompt copied');edMsg('Paste it into any AI chat and say what to change. Then paste the answer over this list.');break}
   case'ed-reset':$('#in-list').value=RANK.map(x=>bline(BY[x])).join('\n');$('#in-list').scrollTop=0;edMsg();break;
   case'ed-save':saveList();break;
   case'bl-remove':{const l=blSelected();if(l.length&&await confirmDlg('Remove '+plural(l.length,'book')+'?','They come off your list. You can add them back with Edit list.','Remove',true)){commit(()=>l.forEach(dropBook));lsSet(BL_KEY,[...UI.blSel]);render()}break}
@@ -1082,7 +1113,7 @@ document.addEventListener('click',async e=>{
   case'rm-custom':commit(()=>{S.custom=S.custom.filter(b=>b.id!==id)});break;
   case'add-custom':{const ta=$('#in-custom');if(!ta)break;const{out,skipped}=parseCustom(ta.value);const have=new Set(chosenBooks().map(b=>b.title.toLowerCase()));const fresh=out.filter(b=>{const k=b.title.toLowerCase();if(have.has(k))return false;have.add(k);return true});const dup=out.length-fresh.length;
    if(!out.length){$('#custom-msg').textContent=skipped.length?'Couldn’t read those lines. Use Title | Author | Pitch.':'Paste at least one book first.';break}
-   commit(()=>{fresh.forEach(b=>S.custom.push(Object.assign({id:uid('c')},b)))});ta.value='';
+   commit(()=>{fresh.forEach(b=>{const n=Object.assign({id:uid('c')},b);S.custom.push(n);linkCover(n)})});ta.value='';
    $('#custom-msg').textContent='Added '+plural(fresh.length,'book')+'.'+(dup?' Skipped '+plural(dup,'duplicate')+'.':'')+(skipped.length?' Skipped '+plural(skipped.length,'unreadable line')+'.':'');break}
   case'copy-prompt':copyText(PROMPT,'Prompt copied. Paste it into any AI chat');break;
   case'start':startGame();break;
