@@ -30,7 +30,8 @@ To change a cover, tap the camera on a picked book, then paste a picture or a li
 
 - No accounts, tracking, cookies or server. Games are saved only in your own browser.
 - Book covers load from Amazon's image servers. Open Library is the backup, and fills in details when you add a book. Neither ever gets the players' names.
-- Amazon links open a search only when you click one.
+- Amazon links open a search only when you click one. They carry an affiliate ID, so the owner of this page may earn a commission. As an Amazon Associate I earn from qualifying purchases. Tables you copy from the page have plain links.
+- Using your own copy? Change or remove `bookgiftpage-20` in `index.html`.
 
 ## Files
 

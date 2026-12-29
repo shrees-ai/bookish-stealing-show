@@ -498,7 +498,7 @@ body.ro .mut{pointer-events:none;opacity:.5}
 
  <main class="view" id="v-books" hidden>
   <section class="band bl-top"><div class="wrap">
-   <div class="sh"><div><h1 class="bl-title">Book list</h1><p class="sub">Tick books, then copy them as a table.</p></div>
+   <div class="sh"><div><h1 class="bl-title">Book list</h1><p class="sub">Tick books, then copy them as a table. Amazon links here are paid links.</p></div>
     <div class="sh-act"><button class="btn sec sm mut" data-act="ed-open">Edit list</button><button class="btn sec sm" data-act="bl-all" id="bl-all">Select all</button><button class="btn ghost sm" data-act="bl-clear">Clear</button></div></div>
    <div class="filters" id="bl-filters" role="toolbar" aria-label="Filter the book list"></div>
    <div class="scroll"><table class="bl" id="bl-table"><thead><tr><th><span class="sr">Select</span></th><th>#</th><th>Picture</th><th>Title</th><th>About</th><th>Amazon</th></tr></thead><tbody id="bl-body"></tbody></table></div>
@@ -534,7 +534,7 @@ body.ro .mut{pointer-events:none;opacity:.5}
   <p class="deliv" id="deliv"></p>
  </div></main>
 
- <footer class="foot" id="foot" hidden>Covers from Amazon and Open Library</footer>
+ <footer class="foot" id="foot" hidden>As an Amazon Associate I earn from qualifying purchases.<br>Covers from Amazon and Open Library</footer>
 </div>
 <div class="scrim" id="scrim" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -896,6 +896,7 @@ UI.tab='game';UI.blFilter='all';UI.blSel=new Set((()=>{const v=lsGet(BL_KEY);ret
 const CV=new Map();let fontsAsked=false;
 function coverSrc(b){return covOf(b)||coverPNG(b)}
 const amazonURL=b=>'https://www.amazon.com/s?k='+encodeURIComponent((b.title+' '+String(b.author||'').replace(/\s*\([^)]*\)/g,'')).replace(/\s+/g,' ').trim())+'&i=stripbooks';
+const AFF='bookgiftpage-20',buyURL=b=>amazonURL(b)+'&tag='+AFF;
 function blAll(){return lib().concat(S.custom.map(b=>Object.assign({},b,{cat:'custom'})))}
 function blShowIds(){return new Set(S.game?S.game.books.map(b=>b.id):chosenBooks().map(b=>b.id))}
 function blRows(){const all=blAll(),f=UI.blFilter;if(f==='all')return all;if(f==='show'){const ids=blShowIds();return all.filter(b=>ids.has(b.id))}if(f==='sel')return all.filter(b=>UI.blSel.has(b.id));return all.filter(b=>b.cat===f)}
@@ -936,7 +937,7 @@ function renderBooks(){ensureFonts();const rows=blRows();PULL.want(rows);const a
  const fl=[['all','All'],['show','In this year\u2019s show'],['sel','Selected']].concat(Object.entries(CATS).filter(([k])=>counts[k]));
  if(!fl.some(f=>f[0]===UI.blFilter))UI.blFilter='all';
  $('#bl-filters').innerHTML=fl.map(([k,l])=>'<button data-act="bl-filter" data-v="'+k+'" aria-pressed="'+(UI.blFilter===k)+'">'+esc(l)+'<span>'+counts[k]+'</span></button>').join('');
- $('#bl-body').innerHTML=rows.length?rows.map((b,i)=>{const on=UI.blSel.has(b.id);return'<tr class="bl-row'+(on?' on':'')+'" data-act="bl-row" data-id="'+esc(b.id)+'"><td class="c"><input type="checkbox" class="ck" data-act="bl-toggle" data-id="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.title)+'"></td><td class="n">'+(i+1)+'</td><td class="p"><img loading="lazy" referrerpolicy="no-referrer" data-cov="'+esc(b.id)+'" src="'+esc(coverSrc(b))+'" width="60" height="90" alt="Cover of '+esc(b.title)+'"></td><td class="t"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span>'+'</td><td class="w">'+esc(b.pitch||'')+'</td><td class="a"><a href="'+esc(amazonURL(b))+'" target="_blank" rel="noopener">Amazon</a></td></tr>'}).join('')
+ $('#bl-body').innerHTML=rows.length?rows.map((b,i)=>{const on=UI.blSel.has(b.id);return'<tr class="bl-row'+(on?' on':'')+'" data-act="bl-row" data-id="'+esc(b.id)+'"><td class="c"><input type="checkbox" class="ck" data-act="bl-toggle" data-id="'+esc(b.id)+'"'+(on?' checked':'')+' aria-label="Select '+esc(b.title)+'"></td><td class="n">'+(i+1)+'</td><td class="p"><img loading="lazy" referrerpolicy="no-referrer" data-cov="'+esc(b.id)+'" src="'+esc(coverSrc(b))+'" width="60" height="90" alt="Cover of '+esc(b.title)+'"></td><td class="t"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span>'+'</td><td class="w">'+esc(b.pitch||'')+'</td><td class="a"><a href="'+esc(buyURL(b))+'" target="_blank" rel="sponsored noopener">Amazon</a></td></tr>'}).join('')
   :'<tr><td colspan="6" class="w" style="padding:24px 10px">'+(UI.blFilter==='sel'?'Nothing selected yet. Tick a few books first.':'No books here yet.')+'</td></tr>';
  blChrome();
 }
